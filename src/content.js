@@ -11,13 +11,13 @@ export const LINKS = {
   email: 'AhmedAdelgxhero@gmail.com',
   phone: '+20 109 841 4634',
   phoneHref: 'tel:+201098414634',
-  cv: '/Ahmed-Adel-CV.pdf',
+  cv: `${import.meta.env.BASE_URL}Ahmed-Adel-CV.pdf`,
 };
 
 export const PROJECTS = [
   {
     id: 'kayfa',
-    image: '/kayfa-academy.jpg',
+    image: `${import.meta.env.BASE_URL}kayfa-academy.jpg`,
     live: 'https://kayfa.io',
     github: null,
     featured: true,
@@ -32,7 +32,7 @@ export const PROJECTS = [
   },
   {
     id: 'ngen',
-    image: '/ngen-academy.jpg',
+    image: `${import.meta.env.BASE_URL}ngen-academy.jpg`,
     live: 'https://ngenacademy.io',
     github: null,
     featured: true,
@@ -47,7 +47,7 @@ export const PROJECTS = [
   },
   {
     id: 'social',
-    image: '/social-app.jpg',
+    image: `${import.meta.env.BASE_URL}social-app.jpg`,
     live: 'https://social-app-bay-one.vercel.app',
     github: 'https://github.com/Ahmed-adel23/Social-App',
     featured: false,
@@ -62,7 +62,7 @@ export const PROJECTS = [
   },
   {
     id: 'adasah',
-    image: '/adasah.jpg',
+    image: `${import.meta.env.BASE_URL}adasah.jpg`,
     live: 'https://adasa-rose.vercel.app',
     github: 'https://github.com/Ahmed-adel23/adasa',
     featured: false,
@@ -77,7 +77,7 @@ export const PROJECTS = [
   },
   {
     id: 'freshcart',
-    image: '/freshcart.jpg',
+    image: `${import.meta.env.BASE_URL}freshcart.jpg`,
     live: 'https://fresh-cart-website-sooty.vercel.app',
     github: 'https://github.com/Ahmed-adel23/FreshCart-Website',
     featured: false,
@@ -92,7 +92,7 @@ export const PROJECTS = [
   },
   {
     id: 'brandaid',
-    image: '/brand-aid.jpg',
+    image: `${import.meta.env.BASE_URL}brand-aid.jpg`,
     live: 'https://brand-aid-eta.vercel.app',
     github: 'https://github.com/Ahmed-adel23/brand_Aid',
     featured: false,
@@ -107,7 +107,7 @@ export const PROJECTS = [
   },
   {
     id: 'planto',
-    image: '/planto.jpg',
+    image: `${import.meta.env.BASE_URL}planto.jpg`,
     live: 'https://ahmed-adel23.github.io/planto_website/',
     github: 'https://github.com/Ahmed-adel23/planto_website',
     featured: false,

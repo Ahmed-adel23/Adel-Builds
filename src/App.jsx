@@ -461,7 +461,7 @@ export default function App() {
                 >
                   <div className="overflow-hidden rounded-2xl border border-line bg-paper">
                     <img
-                      src="/profile-photo.jpg"
+                      src={`${import.meta.env.BASE_URL}profile-photo.jpg`}
                       alt={lang === 'ar' ? 'أحمد عادل عبد الحميد' : 'Ahmed Adel Abd Elhameed'}
                       className="aspect-[3/4] w-full object-cover object-top"
                       loading="eager"
