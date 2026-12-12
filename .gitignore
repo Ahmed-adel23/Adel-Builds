@@ -23,3 +23,5 @@ shots/
 *.njsproj
 *.sln
 *.sw?
+
+assets-src/

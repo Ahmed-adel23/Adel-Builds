@@ -1,7 +1,7 @@
 // Bilingual content for Ahmed Adel Abd Elhameed's portfolio.
-// Arabic (Egyptian dialect) is the default language.
-// Every fact here is CV-verified. Do not add technologies, jobs or
-// credentials that are not in the CV.
+// English (LTR) is the default language; Arabic (Egyptian dialect, RTL)
+// is one toggle away. Every fact here is CV-verified. Do not add
+// technologies, jobs or credentials that are not in the CV.
 
 export const LINKS = {
   github: 'https://github.com/Ahmed-adel23',
@@ -239,33 +239,45 @@ export const STRINGS = {
     contact: { ar: 'تواصل معي', en: 'Contact me' },
   },
   hero: {
-    kicker: { ar: 'تصميم وتطوير مواقع وأنظمة من مصر', en: 'Designing and building websites and systems from Egypt' },
-    name: { ar: 'أحمد عادل عبد الحميد.', en: 'Ahmed Adel Abd Elhameed.' },
-    role: { ar: 'Full-Stack Developer', en: 'Full-Stack Developer' },
-    intro: {
-      ar: 'ببني مواقع وأنظمة داخلية بتشتغل بجد، مش بس شكلها حلو — منصات تعليمية بتوصل لأكتر من 15,000 متعلّم، وأنظمة بتدير شغل شركات كاملة.',
-      en: 'I build websites and internal systems that work hard, not just look good — EdTech platforms reaching 15,000+ learners, and systems that run whole companies.',
+    eyebrow: {
+      ar: 'Full-Stack Developer · العاشر من رمضان، مصر',
+      en: 'Full-Stack Developer · 10th of Ramadan, Egypt',
     },
-    ctaWork: { ar: 'شوف شغلي', en: 'See my work' },
-    ctaContact: { ar: 'احكيلي عن مشروعك', en: 'Tell me about your project' },
-    scroll: { ar: 'انزل للقصّة', en: 'Scroll to the story' },
-    contours: { ar: 'أظهر الخطوط', en: 'Reveal contours' },
-    contoursHide: { ar: 'أخفِ الخطوط', en: 'Hide contours' },
-    hint: { ar: 'حرّك المؤشر عالصورة', en: 'Move across the portrait' },
-    goStory: { ar: 'انتقل للقصّة', en: 'Go to the story' },
-    facts: {
-      experience: { ar: '+3 سنين خبرة', en: '3+ years of experience' },
-      degree: { ar: 'بكالوريوس علوم حاسب', en: 'BSc Computer Science' },
-      location: { ar: 'العاشر من رمضان، مصر', en: '10th of Ramadan City, Egypt' },
+    name: { ar: 'أحمد عادل.', en: 'Ahmed Adel.' },
+    sub: {
+      ar: 'ببني مواقع وأنظمة داخلية بتشتغل بجد.',
+      en: 'I build websites and internal systems that work hard.',
     },
+    headline: {
+      ar: 'ببني أنظمة بتشتغل بجد.',
+      en: 'I build systems that actually work.',
+    },
+    hint: { ar: 'المس الصورة', en: 'Touch the picture' },
+    showLines: { ar: 'أظهر الخطوط', en: 'Show lines' },
+    hideLines: { ar: 'أخفِ الخطوط', en: 'Hide lines' },
+    skipToStory: { ar: 'انتقل للقصة', en: 'Skip to story' },
+    stats: [
+      {
+        value: { ar: '+3', en: '3+' },
+        label: { ar: 'سنين خبرة', en: 'years of experience' },
+      },
+      {
+        value: { ar: '+15,000', en: '15,000+' },
+        label: { ar: 'متعلّم وصلوا لشغلي', en: 'learners reached' },
+      },
+      {
+        value: { ar: '7', en: '7' },
+        label: { ar: 'مشاريع حقيقية', en: 'real projects' },
+      },
+    ],
   },
-  window: {
-    title: { ar: 'من شباك القاهرة.', en: 'From a Cairo window.' },
-    sub: { ar: 'أعمال مختارة', en: 'Selected work' },
+  scene: {
+    eyebrow: { ar: 'من شغلي', en: 'From my work' },
+    title: { ar: 'من قلب الشغل.', en: 'Inside the build.' },
   },
   story: {
     eyebrow: { ar: 'قصتي', en: 'My story' },
-    title: { ar: 'القصة بتبدأ من شباك.', en: 'A story begins at a window.' },
+    title: { ar: 'القصة بتبدأ بأول commit.', en: 'The story starts with a single commit.' },
     paragraphs: {
       ar: [
         'قصتي بدأت من كلية الحاسبات والمعلومات في جامعة الزقازيق، واتخرجت سنة 2024. أول شغل ليا كان في SEF Academy، دعم فني وواجهات — وهناك اتعلمت أهم حاجة في الشغلانة دي: أسمع المستخدم قبل ما أكتب سطر كود.',

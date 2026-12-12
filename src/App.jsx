@@ -3,8 +3,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { JOURNEY, LINKS, MARQUEE, PROJECTS, SERVICES, STRINGS, t } from './content';
-import { ringPaths } from './contours';
-import WindowScene from './WindowScene';
+import { ContourField, FACE_RINGS, HERO_NUMBERS, HERO_RINGS } from './ContourField';
+import CodeWindow from './CodeWindow';
+
+const CUTOUT = `${import.meta.env.BASE_URL}profile-cutout.webp`;
 
 /* ---------- small inline icons (one set, currentColor, 1.5 stroke) ---------- */
 
@@ -39,6 +41,7 @@ const ICONS = {
   download: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3',
   pause: 'M9 5h2.5v14H9z M14.5 5H17v14h-2.5z',
   play: 'M7 4l13 8-13 8z',
+  cursor: 'M4 3l7.5 18 2.3-7.2L21 11.5z',
   github:
     'M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22',
   linkedin:
@@ -88,37 +91,112 @@ function Eyebrow({ children, center = false, dark = false }) {
   );
 }
 
-/* ---------- topographic contour field ---------- */
+/* ---------- hero layers ---------- */
 
-function ContourField({ rings, numbers, viewBox = '0 0 1440 900', className = '' }) {
+/* One hero composition, rendered twice: light (cream) and dark (contour
+   portrait). Identical layout so the scroll wipe splits the face cleanly
+   and the text inverts progressively as the wipe edge passes. */
+function HeroLayer({ dark = false, lang }) {
+  const s = STRINGS;
+  const name = t(s.hero.name, lang);
+  const headline = t(s.hero.headline, lang);
+  const nameClass =
+    'text-[13.5vw] font-bold leading-[0.98] tracking-tight md:text-[7.5rem]';
   return (
-    <svg viewBox={viewBox} preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1">
-        {rings.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </g>
-      {numbers &&
-        numbers.map((n, i) => (
-          <text key={i} x={n.x} y={n.y} fontSize="11" fill="currentColor" opacity="0.7">
-            {n.label}
-          </text>
-        ))}
-    </svg>
+    <div
+      aria-hidden={dark || undefined}
+      className={`absolute inset-0 overflow-hidden ${
+        dark ? 'bg-[#171310] text-[#f4efe4]' : 'bg-cream text-ink'
+      }`}
+    >
+      {/* contour map backdrop */}
+      <div className={`contour-layer ${dark ? 'text-[#e8590c]' : 'text-muted'}`}>
+        <ContourField
+          rings={HERO_RINGS}
+          numbers={HERO_NUMBERS}
+          className={dark ? 'opacity-[0.15]' : 'contour-faint hero-contours-faint'}
+        />
+      </div>
+      {!dark && (
+        <div className="contour-layer text-ink">
+          <ContourField rings={HERO_RINGS} className="contour-dense" />
+        </div>
+      )}
+      {dark && (
+        <div className="contour-layer text-[#e8590c] mix-blend-screen">
+          <ContourField rings={FACE_RINGS} className="opacity-40" />
+        </div>
+      )}
+
+      {/* text block */}
+      <div className="absolute start-6 top-[11svh] z-10 max-w-[94vw] md:start-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] md:top-[19svh] md:max-w-[60%]">
+        <p
+          className={`hero-eyebrow mb-4 text-sm font-semibold md:text-base ${
+            dark ? 'text-[#f08c4a]' : 'text-accent-dark'
+          }`}
+        >
+          {t(s.hero.eyebrow, lang)}
+        </p>
+        <div className="relative">
+          <div className="hero-name-block">
+            {dark ? (
+              <p className={nameClass}>
+                {name.slice(0, -1)}
+                <span className="text-accent">.</span>
+              </p>
+            ) : (
+              <h1 className={nameClass}>
+                {name.slice(0, -1)}
+                <span className="text-accent">.</span>
+              </h1>
+            )}
+            <p
+              className={`mt-4 max-w-md text-lg leading-snug md:text-2xl ${
+                dark ? 'text-[#cfc6b8]' : 'text-secondary'
+              }`}
+            >
+              {t(s.hero.sub, lang)}
+            </p>
+          </div>
+          <p className="hero-headline absolute inset-x-0 top-0 text-[11vw] font-bold leading-[1.04] tracking-tight opacity-0 md:text-[4.4rem]">
+            {headline.slice(0, -1)}
+            <span className="text-accent">.</span>
+          </p>
+        </div>
+      </div>
+
+      {/* cutout photo, bottom-anchored, bleeding off the edges */}
+      <img
+        src={CUTOUT}
+        alt={dark ? '' : lang === 'ar' ? 'أحمد عادل عبد الحميد' : 'Ahmed Adel Abd Elhameed'}
+        draggable={false}
+        className={`hero-photo absolute bottom-0 end-0 start-0 mx-auto h-[66svh] w-auto max-w-none select-none md:start-auto md:end-[2vw] md:mx-0 md:h-[88svh] ${
+          dark ? 'photo-treated' : ''
+        }`}
+      />
+    </div>
   );
 }
 
-const HERO_RINGS = [
-  ...ringPaths({ count: 9, cx: 1080, cy: 420, r0: 90, step: 95, seed: 11 }),
-  ...ringPaths({ count: 5, cx: 170, cy: 730, r0: 55, step: 70, seed: 23 }),
-];
-const HERO_NUMBERS = [
-  { x: 1180, y: 300, label: '120' },
-  { x: 1245, y: 520, label: '240' },
-  { x: 980, y: 640, label: '360' },
-  { x: 760, y: 300, label: '480' },
-];
-const PORTRAIT_RINGS = ringPaths({ count: 9, cx: 200, cy: 260, r0: 36, step: 30, seed: 5, squash: 1 });
+/* Heading that fades in over the zoomed Code Window scene. */
+function SceneHeading({ lang, ref, className = '' }) {
+  const s = STRINGS;
+  const title = t(s.scene.title, lang);
+  return (
+    <div
+      ref={ref}
+      className={`pointer-events-none absolute inset-x-0 bottom-14 z-20 px-6 text-center md:bottom-20 ${className}`}
+    >
+      <p className="text-base font-semibold text-[#f08c4a] [text-shadow:0_2px_18px_rgba(0,0,0,0.7)] md:text-lg">
+        {t(s.scene.eyebrow, lang)}
+      </p>
+      <h2 className="mt-2 text-4xl font-bold leading-tight text-[#f4efe4] [text-shadow:0_2px_28px_rgba(0,0,0,0.7)] md:text-7xl">
+        {title.slice(0, -1)}
+        <span className="text-accent">.</span>
+      </h2>
+    </div>
+  );
+}
 
 /* ---------- app ---------- */
 
@@ -140,24 +218,23 @@ export default function App() {
   const [mobile, setMobile] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
   );
-  const hoverCapable = useMemo(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(hover: hover) and (pointer: fine)').matches,
-    [],
-  );
 
+  /* Hero scene pins on every screen size; the works carousel pin and Lenis
+     stay desktop-only. Reduced motion gets a static hero + scene section. */
+  const heroPinned = !reduced;
   const pinned = !reduced && !mobile;
 
   const heroSectionRef = useRef(null);
-  const heroContentRef = useRef(null);
-  const portraitRef = useRef(null);
-  const portraitContoursRef = useRef(null);
-  const driftRef = useRef(null);
-  const driftResumeRef = useRef(0);
-  const contoursFaintRef = useRef(null);
-  const windowLayerRef = useRef(null);
-  const windowHeadingRef = useRef(null);
+  const sceneWrapRef = useRef(null);
+  const sceneHeadingRef = useRef(null);
+  const lightLayerRef = useRef(null);
+  const darkLayerRef = useRef(null);
+  const blobLayerRef = useRef(null);
+  const controlsRef = useRef(null);
+  const progressBarRef = useRef(null);
+  const heroProgressRef = useRef(0);
+  const blobStateRef = useRef(null);
+  const blobIdleRef = useRef(0);
   const workSectionRef = useRef(null);
   const workTrackRef = useRef(null);
   const workSTRef = useRef(null);
@@ -180,7 +257,8 @@ export default function App() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  /* Header adapts to the section behind it (dark over dark sections). */
+  /* Header adapts to the section behind it. Inside the pinned hero scene
+     it follows scene progress: light until the wipe, dark after. */
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -189,7 +267,12 @@ export default function App() {
       let dark = false;
       document.querySelectorAll('section[data-theme], footer[data-theme]').forEach((sec) => {
         const r = sec.getBoundingClientRect();
-        if (r.top <= y && r.bottom > y) dark = sec.getAttribute('data-theme') === 'dark';
+        if (r.top <= y && r.bottom > y) {
+          dark =
+            sec.id === 'top'
+              ? heroProgressRef.current > 0.28
+              : sec.getAttribute('data-theme') === 'dark';
+        }
       });
       setHeaderDark(dark);
     };
@@ -206,7 +289,94 @@ export default function App() {
     };
   }, []);
 
-  /* Lenis smooth scroll + GSAP pinned scenes (desktop, motion allowed). */
+  /* Hero scroll scene (all sizes, motion allowed): photo scales up while
+     the name crossfades to the headline, a hard vertical wipe converts
+     the whole screen to the dark contour portrait, the portrait pixel-
+     dissolves into the Code Window scene, then the camera zooms through
+     the editor frame as the heading fades in. Fully scrubbed/reversible. */
+  useEffect(() => {
+    if (!heroPinned) return;
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: heroSectionRef.current,
+          start: 'top top+=64',
+          end: '+=300%',
+          scrub: 0.6,
+          pin: true,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            heroProgressRef.current = self.progress;
+            if (progressBarRef.current) {
+              progressBarRef.current.style.width = `${self.progress * 100}%`;
+            }
+          },
+        },
+      });
+      tl
+        /* Stage A — zoom + headline swap */
+        .to(
+          '.hero-photo, .blob-photo',
+          { scale: 1.28, transformOrigin: '50% 100%', duration: 0.18 },
+          0,
+        )
+        .to('.hero-name-block', { opacity: 0, y: -28, duration: 0.13 }, 0)
+        .fromTo(
+          '.hero-headline',
+          { opacity: 0, y: 34 },
+          { opacity: 1, y: 0, duration: 0.12 },
+          0.06,
+        )
+        .to(controlsRef.current, { autoAlpha: 0, y: 16, duration: 0.12 }, 0.04)
+        .to(blobLayerRef.current, { opacity: 0, duration: 0.1 }, 0)
+        .to('.hero-contours-faint', { opacity: 0.42, duration: 0.18 }, 0)
+        /* Stage B — hard vertical wipe into the dark contour portrait */
+        .fromTo(
+          darkLayerRef.current,
+          { clipPath: 'inset(0 100% 0 0)' },
+          { clipPath: 'inset(0 0% 0 0)', duration: 0.3 },
+          0.22,
+        )
+        .set(lightLayerRef.current, { opacity: 0 }, 0.52)
+        .set(blobLayerRef.current, { display: 'none' }, 0.52)
+        /* Stage C — dark portrait holds, text fades out */
+        .to('.hero-headline, .hero-eyebrow', { opacity: 0, y: -24, duration: 0.08 }, 0.54)
+        /* Stage D — pixel dissolve into the Code Window scene */
+        .set(darkLayerRef.current, { className: '+=dissolve-mask' }, 0.62)
+        .fromTo(
+          sceneWrapRef.current,
+          { scale: 1.05, transformOrigin: '50% 46%' },
+          { scale: 1, duration: 0.14 },
+          0.62,
+        )
+        .to(darkLayerRef.current, { '--hole': '21px', duration: 0.14 }, 0.62)
+        /* Stage E — zoom through the editor frame, heading fades in */
+        .to(sceneWrapRef.current, { scale: 2.6, duration: 0.22, ease: 'power1.in' }, 0.78)
+        .fromTo(
+          sceneHeadingRef.current,
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.12 },
+          0.86,
+        )
+        .to({}, { duration: 0.02 }, 0.98);
+    }, heroSectionRef);
+
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener('load', onLoad);
+    if (document.fonts?.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+    const timer = setTimeout(() => ScrollTrigger.refresh(), 600);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('load', onLoad);
+      ctx.revert();
+      heroProgressRef.current = 0;
+    };
+  }, [heroPinned, lang]);
+
+  /* Lenis smooth scroll + works carousel pin (desktop, motion allowed). */
   useEffect(() => {
     if (!pinned) return;
     gsap.registerPlugin(ScrollTrigger);
@@ -218,34 +388,6 @@ export default function App() {
     gsap.ticker.lagSmoothing(0);
 
     const ctx = gsap.context(() => {
-      /* Hero morph: portrait grows, name slides away, contours multiply,
-         then the Cairo window scene fades in. */
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroSectionRef.current,
-          start: 'top top',
-          end: '+=140%',
-          scrub: 1,
-          pin: true,
-          anticipatePin: 1,
-        },
-      });
-      tl.to(heroContentRef.current, { yPercent: -10, opacity: 0, duration: 0.45, ease: 'none' }, 0)
-        .to(portraitRef.current, { scale: 1.16, duration: 0.5, ease: 'none' }, 0)
-        .to(contoursFaintRef.current, { opacity: 0.55, duration: 0.5, ease: 'none' }, 0)
-        .fromTo(
-          windowLayerRef.current,
-          { opacity: 0, scale: 1.12 },
-          { opacity: 1, scale: 1, duration: 0.55, ease: 'none' },
-          0.45,
-        )
-        .fromTo(
-          windowHeadingRef.current,
-          { y: 44, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.3, ease: 'none' },
-          0.7,
-        );
-
       /* Works carousel: vertical scroll drives the track horizontally. */
       const track = workTrackRef.current;
       const getDist = () => Math.max(0, track.scrollWidth - window.innerWidth);
@@ -298,79 +440,96 @@ export default function App() {
     [reduced],
   );
 
-  /* Portrait contour patch follows the pointer (mouse or finger). */
-  const onPortraitMove = useCallback((e) => {
-    if (!portraitContoursRef.current || !portraitRef.current) return;
-    /* Touch: pause the idle drift while the finger drives the patch. */
-    if (e.pointerType === 'touch' && driftRef.current) {
-      driftRef.current.tx.pause();
-      driftRef.current.ty.pause();
-      if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
-    }
-    const rect = portraitRef.current.getBoundingClientRect();
-    portraitContoursRef.current.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    portraitContoursRef.current.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  }, []);
+  const skipToStory = useCallback(() => {
+    const el = document.getElementById('story');
+    if (!el) return;
+    if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: -64, duration: 1.8 });
+    else el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  }, [reduced]);
 
-  const onPortraitLeave = useCallback(() => {
-    if (!portraitContoursRef.current) return;
-    if (driftRef.current) {
-      /* Touch: hand the patch back to the idle drift after a beat. */
-      driftResumeRef.current = window.setTimeout(() => {
-        driftRef.current?.tx.play();
-        driftRef.current?.ty.play();
-      }, 1200);
-    } else {
-      portraitContoursRef.current.style.setProperty('--mx', '-500px');
-      portraitContoursRef.current.style.setProperty('--my', '-500px');
-    }
-  }, []);
-
-  /* Touch devices have no hover: drift the portrait contour patch on its own
-     so the animation is visible on phones without a mouse. */
+  /* Contour blob: pointer/touch over the hero reveals a soft-edged window
+     into the dark treatment, trailing the pointer with lag and decaying
+     when idle. "Show lines" parks it over the face. */
   useEffect(() => {
-    if (hoverCapable || reduced) return;
-    const el = portraitContoursRef.current;
-    const fig = portraitRef.current;
-    if (!el || !fig) return;
-    const pos = { x: 0.62, y: 0.35 };
-    let rect = fig.getBoundingClientRect();
+    if (reduced) return;
+    const layer = blobLayerRef.current;
+    if (!layer) return;
+    const pos = { x: window.innerWidth / 2, y: window.innerHeight * 0.4, r: 0 };
     const apply = () => {
-      if (rect.width === 0) return;
-      el.style.setProperty('--mx', `${pos.x * rect.width}px`);
-      el.style.setProperty('--my', `${pos.y * rect.height}px`);
-    };
-    const onResize = () => {
-      rect = fig.getBoundingClientRect();
-      apply();
+      layer.style.setProperty('--bx', `${pos.x}px`);
+      layer.style.setProperty('--by', `${pos.y}px`);
+      layer.style.setProperty('--br', `${pos.r}px`);
     };
     apply();
-    window.addEventListener('resize', onResize);
-    const tx = gsap.to(pos, {
-      x: 0.2,
-      duration: 6,
-      ease: 'sine.inOut',
-      repeat: -1,
-      yoyo: true,
-      onUpdate: apply,
-    });
-    const ty = gsap.to(pos, {
-      y: 0.72,
-      duration: 8.5,
-      ease: 'sine.inOut',
-      repeat: -1,
-      yoyo: true,
-      onUpdate: apply,
-    });
-    driftRef.current = { tx, ty };
+    const xTo = gsap.quickTo(pos, 'x', { duration: 0.45, ease: 'power3', onUpdate: apply });
+    const yTo = gsap.quickTo(pos, 'y', { duration: 0.45, ease: 'power3', onUpdate: apply });
+    const rTo = gsap.quickTo(pos, 'r', { duration: 0.5, ease: 'power3', onUpdate: apply });
+    blobStateRef.current = { pos, xTo, yTo, rTo };
     return () => {
-      window.removeEventListener('resize', onResize);
-      if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
-      tx.kill();
-      ty.kill();
-      driftRef.current = null;
+      if (blobIdleRef.current) clearTimeout(blobIdleRef.current);
+      blobStateRef.current = null;
     };
-  }, [hoverCapable, reduced]);
+  }, [reduced, lang]);
+
+  useEffect(() => {
+    if (reduced) return;
+    const st = blobStateRef.current;
+    if (!st) return;
+    if (contoursOn) {
+      const section = heroSectionRef.current;
+      const photo = section?.querySelector('.hero-photo');
+      if (section && photo) {
+        const sRect = section.getBoundingClientRect();
+        const p = photo.getBoundingClientRect();
+        st.xTo(p.left - sRect.left + p.width / 2);
+        st.yTo(p.top - sRect.top + p.height * 0.2);
+      }
+      st.rTo(window.innerWidth < 768 ? 190 : 240);
+    } else {
+      st.rTo(0);
+    }
+  }, [contoursOn, reduced, lang]);
+
+  const onHeroPointerMove = useCallback(
+    (e) => {
+      if (reduced || contoursOn) return;
+      if (heroProgressRef.current > 0.12) return;
+      const st = blobStateRef.current;
+      const section = heroSectionRef.current;
+      if (!st || !section) return;
+      const rect = section.getBoundingClientRect();
+      st.xTo(e.clientX - rect.left);
+      st.yTo(e.clientY - rect.top);
+      st.rTo(window.innerWidth < 768 ? 150 : 190);
+      if (blobIdleRef.current) clearTimeout(blobIdleRef.current);
+      blobIdleRef.current = window.setTimeout(() => st.rTo(0), 1100);
+    },
+    [reduced, contoursOn],
+  );
+
+  const onHeroTouchStart = useCallback(
+    (e) => {
+      const touch = e.touches?.[0];
+      if (touch) onHeroPointerMove(touch);
+    },
+    [onHeroPointerMove],
+  );
+
+  const onHeroPointerLeave = useCallback(() => {
+    if (contoursOn) return;
+    blobStateRef.current?.rTo(0);
+  }, [contoursOn]);
+
+  const onHeroPointerUp = useCallback(
+    (e) => {
+      if (e.pointerType !== 'touch' || contoursOn) return;
+      const st = blobStateRef.current;
+      if (!st) return;
+      if (blobIdleRef.current) clearTimeout(blobIdleRef.current);
+      blobIdleRef.current = window.setTimeout(() => st.rTo(0), 700);
+    },
+    [contoursOn],
+  );
 
   /* Works counter in swipe mode (mobile / reduced motion). */
   const onTrackScroll = useCallback(() => {
@@ -429,8 +588,8 @@ export default function App() {
   }, []);
 
   const toggleLang = () => setLang(lang === 'ar' ? 'en' : 'ar');
-  const name = t(s.hero.name, lang);
   const contactTitle = t(s.contact.title, lang);
+  const storyTitle = t(s.story.title, lang);
   const counter =
     lang === 'ar'
       ? `المشروع ${activeIndex + 1} من ${PROJECTS.length}`
@@ -443,17 +602,35 @@ export default function App() {
     { href: '#contact', label: t(s.nav.contact, lang) },
   ];
 
-  const windowHeading = (
-    <div className="pointer-events-none absolute inset-x-0 top-16 px-6 text-center md:top-24">
-      <p className="text-base font-semibold text-accent-dark md:text-lg">{t(s.window.sub, lang)}</p>
-      <h2 className="mt-2 text-4xl font-bold leading-tight text-ink md:text-7xl">
-        {t(s.window.title, lang)}
-      </h2>
-    </div>
-  );
+  const pillClass =
+    'rounded-full border px-4 py-2.5 text-sm font-semibold shadow-sm backdrop-blur transition-colors';
 
   return (
     <div className="min-h-screen bg-cream text-primary" onClick={handleAnchor}>
+      {/* Duotone ramp for the dark contour portrait (see .photo-treated). */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <defs>
+          <filter
+            id="contour-duotone"
+            colorInterpolationFilters="sRGB"
+            x="-5%"
+            y="-5%"
+            width="110%"
+            height="110%"
+          >
+            <feColorMatrix
+              type="matrix"
+              values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"
+            />
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues="0.06 0.38 0.85 0.68 0.78" />
+              <feFuncG type="table" tableValues="0.045 0.16 0.36 0.72 0.83" />
+              <feFuncB type="table" tableValues="0.035 0.05 0.07 0.79 0.89" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
+
       <a href="#main" className="skip-link">
         {lang === 'ar' ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
       </a>
@@ -494,137 +671,122 @@ export default function App() {
       </header>
 
       <main id="main">
-        {/* ---------- hero (pinned scroll scene on desktop) ---------- */}
+        {/* ---------- hero: pinned scroll-transformation scene ---------- */}
         <section
           id="top"
           ref={heroSectionRef}
           data-theme="light"
-          className={`relative overflow-hidden ${contoursOn ? 'contours-on' : ''}`}
+          className={`hero-scene relative h-[calc(100svh-4rem)] min-h-[540px] overflow-hidden ${
+            contoursOn ? 'contours-on' : ''
+          }`}
+          onPointerMove={onHeroPointerMove}
+          onPointerDown={onHeroPointerMove}
+          onTouchStart={onHeroTouchStart}
+          onPointerLeave={onHeroPointerLeave}
+          onPointerCancel={onHeroPointerLeave}
+          onPointerUp={onHeroPointerUp}
         >
-          <div className="relative flex min-h-svh flex-col justify-center py-16 md:h-svh md:min-h-[640px] md:py-0">
-            {/* contour layers */}
-            <div ref={contoursFaintRef} className="contour-layer text-muted">
-              <ContourField rings={HERO_RINGS} numbers={HERO_NUMBERS} className="contour-faint" />
-            </div>
-            <div className="contour-layer text-ink">
-              <ContourField rings={HERO_RINGS} className="contour-dense" />
-            </div>
-
-            <div ref={heroContentRef} className="relative mx-auto w-full max-w-6xl px-6">
-              <div className="grid items-center gap-12 md:grid-cols-2">
-                <figure
-                  ref={portraitRef}
-                  className="relative mx-auto w-full max-w-md"
-                  onPointerMove={onPortraitMove}
-                  onPointerLeave={onPortraitLeave}
-                >
-                  <div className="overflow-hidden rounded-2xl border border-line bg-paper">
-                    <img
-                      src={`${import.meta.env.BASE_URL}profile-photo.jpg`}
-                      alt={lang === 'ar' ? 'أحمد عادل عبد الحميد' : 'Ahmed Adel Abd Elhameed'}
-                      className="aspect-[3/4] w-full object-cover object-top"
-                      loading="eager"
-                    />
-                  </div>
-                  <div ref={portraitContoursRef} className="portrait-contours text-ink">
-                    <ContourField viewBox="0 0 400 520" rings={PORTRAIT_RINGS} />
-                  </div>
-                  <figcaption className="absolute inset-x-4 bottom-4 rounded-xl border border-line bg-cream/90 px-4 py-3 backdrop-blur">
-                    <p className="text-sm font-semibold text-primary">
-                      {lang === 'ar' ? 'أحمد عادل عبد الحميد' : 'Ahmed Adel Abd Elhameed'}
-                    </p>
-                    <p className="text-sm text-muted">
-                      <bdi>Full-Stack Developer</bdi> · <bdi>15,000+</bdi>{' '}
-                      {lang === 'ar' ? 'متعلّم' : 'learners'}
-                    </p>
-                  </figcaption>
-                </figure>
-                <div className="order-first md:order-none">
-                  <p className="mb-6 text-sm font-semibold text-accent-dark">{t(s.hero.kicker, lang)}</p>
-                  <h1 className="text-6xl font-bold leading-[1.05] md:text-7xl lg:text-8xl">
-                    {name.slice(0, -1)}
-                    <span className="text-accent">.</span>
-                  </h1>
-                  <p className="mt-4 text-xl font-semibold text-accent-dark">
-                    <bdi>{t(s.hero.role, lang)}</bdi>
-                  </p>
-                  <p className="mt-6 max-w-xl text-lg leading-relaxed text-secondary">
-                    {t(s.hero.intro, lang)}
-                  </p>
-                  <div className="mt-8 flex flex-wrap gap-4">
-                    <a
-                      href="#work"
-                      className="rounded-lg bg-accent-dark px-6 py-3 font-semibold text-white transition-colors hover:bg-accent"
-                    >
-                      {t(s.hero.ctaWork, lang)}
-                    </a>
-                    <a
-                      href={`mailto:${LINKS.email}`}
-                      className="rounded-lg border border-line bg-paper px-6 py-3 font-semibold text-primary transition-colors hover:border-accent-dark"
-                    >
-                      {t(s.hero.ctaContact, lang)}
-                    </a>
-                  </div>
-                  <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-block h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-                      <dd>{t(s.hero.facts.experience, lang)}</dd>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="inline-block h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-                      <dd>{t(s.hero.facts.degree, lang)}</dd>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="inline-block h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-                      <dd>{t(s.hero.facts.location, lang)}</dd>
-                    </div>
-                  </dl>
+          {heroPinned ? (
+            <>
+              {/* bottom: Code Window scene (revealed by the dissolve) */}
+              <div
+                ref={sceneWrapRef}
+                className="absolute inset-0 z-0 will-change-transform"
+                style={{ transformOrigin: '50% 46%' }}
+              >
+                <CodeWindow />
+              </div>
+              {/* middle: light hero layer */}
+              <div ref={lightLayerRef} className="absolute inset-0 z-[1]">
+                <HeroLayer lang={lang} />
+              </div>
+              {/* pointer blob into the dark treatment */}
+              <div
+                ref={blobLayerRef}
+                aria-hidden="true"
+                className="blob-layer absolute inset-0 z-[5] overflow-hidden bg-[#171310]"
+              >
+                <div className="contour-layer text-[#e8590c]">
+                  <ContourField rings={HERO_RINGS} numbers={HERO_NUMBERS} className="opacity-[0.15]" />
                 </div>
-              </div>
-
-              {/* hero bottom bar */}
-              <div className="mt-14 flex flex-wrap items-center justify-between gap-4 text-sm font-medium text-muted">
-                <button
-                  type="button"
-                  onClick={() => setContoursOn(!contoursOn)}
-                  aria-pressed={contoursOn}
-                  className={`rounded-lg border px-4 py-2 font-semibold transition-colors ${
-                    contoursOn
-                      ? 'border-ink bg-ink text-cream'
-                      : 'border-line bg-paper text-primary hover:border-accent-dark'
-                  }`}
-                >
-                  {contoursOn ? t(s.hero.contoursHide, lang) : t(s.hero.contours, lang)}
-                </button>
-                {hoverCapable && (
-                  <span className="hidden md:inline">{t(s.hero.hint, lang)}</span>
-                )}
-                <a href="#story" className="flex items-center gap-2 transition-colors hover:text-primary">
-                  {t(s.hero.goStory, lang)}
-                  <Icon d={ICONS.arrowDown} size={16} />
-                </a>
-              </div>
-            </div>
-
-            {/* window scene — fades in at the end of the scroll morph */}
-            {pinned && (
-              <div ref={windowLayerRef} className="pointer-events-none absolute inset-0 opacity-0">
-                <WindowScene className="h-full w-full" />
-                <div ref={windowHeadingRef} className="pointer-events-none absolute inset-0 opacity-0">
-                  {windowHeading}
+                <div className="contour-layer text-[#e8590c] mix-blend-screen">
+                  <ContourField rings={FACE_RINGS} className="opacity-40" />
                 </div>
+                <img
+                  src={CUTOUT}
+                  alt=""
+                  draggable={false}
+                  className="blob-photo photo-treated absolute bottom-0 end-0 start-0 mx-auto h-[66svh] w-auto max-w-none select-none md:start-auto md:end-[2vw] md:mx-0 md:h-[88svh]"
+                />
               </div>
-            )}
+              {/* top: dark hero layer, revealed by the vertical wipe */}
+              <div
+                ref={darkLayerRef}
+                className="absolute inset-0 z-[10] [will-change:clip-path]"
+                style={{ clipPath: 'inset(0 100% 0 0)' }}
+              >
+                <HeroLayer dark lang={lang} />
+              </div>
+              <SceneHeading ref={sceneHeadingRef} lang={lang} className="opacity-0" />
+            </>
+          ) : (
+            <div className="absolute inset-0">
+              <HeroLayer lang={lang} />
+            </div>
+          )}
+
+          {/* bottom controls */}
+          <div ref={controlsRef} className="absolute inset-x-0 bottom-0 z-30 px-5 pb-6 md:px-10 md:pb-8">
+            <div className="relative flex items-end justify-between gap-4">
+              <button
+                type="button"
+                onClick={() => setContoursOn(!contoursOn)}
+                aria-pressed={contoursOn}
+                className={`${pillClass} ${
+                  contoursOn
+                    ? 'border-ink bg-ink text-cream'
+                    : 'border-line bg-paper/90 text-primary hover:border-accent-dark'
+                }`}
+              >
+                {contoursOn ? t(s.hero.hideLines, lang) : t(s.hero.showLines, lang)}
+              </button>
+              {!reduced && (
+                <span className="absolute bottom-16 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-cream/70 px-3.5 py-1.5 text-sm font-medium text-secondary backdrop-blur md:bottom-1">
+                  <Icon d={ICONS.cursor} size={15} />
+                  {t(s.hero.hint, lang)}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={skipToStory}
+                className={`${pillClass} flex items-center gap-2 border-line bg-paper/90 text-primary hover:border-accent-dark`}
+              >
+                {t(s.hero.skipToStory, lang)}
+                <Icon d={ICONS.arrowDown} size={16} />
+              </button>
+            </div>
           </div>
+
+          {/* scene progress line */}
+          {heroPinned && (
+            <div
+              ref={progressBarRef}
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 z-40 h-[3px] bg-accent"
+              style={{ width: '0%' }}
+            />
+          )}
         </section>
 
-        {/* window scene as its own section (mobile / reduced motion) */}
-        {!pinned && (
-          <section data-theme="light" className="relative overflow-hidden border-t border-line" aria-label={t(s.window.title, lang)}>
-            <div className="relative h-[80vh] min-h-[540px]">
-              <WindowScene className="h-full w-full" />
-              {windowHeading}
-            </div>
+        {/* Code Window scene as its own section (reduced motion) */}
+        {reduced && (
+          <section
+            data-theme="dark"
+            className="relative h-svh min-h-[560px] overflow-hidden"
+            aria-label={t(s.scene.title, lang)}
+          >
+            <CodeWindow />
+            <SceneHeading lang={lang} />
           </section>
         )}
 
@@ -634,9 +796,22 @@ export default function App() {
             <Reveal>
               <Eyebrow dark>{t(s.story.eyebrow, lang)}</Eyebrow>
               <h2 className="max-w-3xl text-4xl font-bold leading-snug md:text-6xl">
-                {t(s.story.title, lang)}
+                {storyTitle.slice(0, -1)}
+                <span className="text-accent">.</span>
               </h2>
-              <div className="mt-10 grid gap-6 md:grid-cols-3">
+              <dl className="mt-12 grid grid-cols-3 gap-3 border-t border-dark-line pt-10 md:gap-10">
+                {s.hero.stats.map((stat) => (
+                  <div key={t(stat.label, lang)}>
+                    <dd className="whitespace-nowrap text-[22px] font-bold leading-none text-dark-primary md:text-5xl">
+                      <bdi>{t(stat.value, lang)}</bdi>
+                    </dd>
+                    <dt className="mt-2 text-sm text-dark-secondary md:text-base">
+                      {t(stat.label, lang)}
+                    </dt>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-12 grid gap-6 md:grid-cols-3">
                 {t(s.story.paragraphs, lang).map((p, i) => (
                   <p key={i} className="text-base leading-relaxed text-dark-secondary">
                     {p}

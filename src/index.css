@@ -26,6 +26,7 @@
 
   --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
   --font-arabic: "IBM Plex Sans Arabic", "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
@@ -101,8 +102,8 @@ html[lang="ar"] * {
 }
 
 .contour-faint {
+  /* No transition: GSAP scrub drives this opacity during the hero scene. */
   opacity: 0.16;
-  transition: opacity 0.4s ease;
 }
 
 .contour-dense {
@@ -118,30 +119,60 @@ html[lang="ar"] * {
   opacity: 0.5;
 }
 
-/* Pointer-following contour patch over the portrait. */
-.portrait-contours {
-  position: absolute;
-  inset: 0;
+/* ---------- hero scroll scene ---------- */
+
+/* Horizontal drags reveal the contour blob; vertical drags still scroll. */
+.hero-scene {
+  touch-action: pan-y;
+}
+
+/* Dark "contour portrait" treatment: the duotone SVG filter (defined in
+   App.jsx) maps the photo onto a warm ramp — shadows stay near-black,
+   skin picks up orange topographic bands, highlights go pale blue-grey. */
+.photo-treated {
+  filter: url(#contour-duotone) contrast(1.06) saturate(1.1);
+}
+
+/* Pointer blob: a soft-edged window into the dark treatment. Position and
+   radius are CSS variables driven by GSAP quickTo with lag. */
+.blob-layer {
+  --bx: 50%;
+  --by: 40%;
+  --br: 0px;
   pointer-events: none;
-  opacity: 0.9;
   -webkit-mask-image: radial-gradient(
-    circle 170px at var(--mx, -500px) var(--my, -500px),
-    #000 0%,
-    transparent 72%
+    circle var(--br) at var(--bx) var(--by),
+    #000 52%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
   );
   mask-image: radial-gradient(
-    circle 170px at var(--mx, -500px) var(--my, -500px),
-    #000 0%,
-    transparent 72%
+    circle var(--br) at var(--bx) var(--by),
+    #000 52%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
   );
 }
 
-.portrait-contours svg {
-  width: 100%;
-  height: 100%;
+/* Pixel/block dissolve: a tiled dot mask whose transparent holes grow
+   (GSAP animates --hole) until the dark layer vanishes into the scene. */
+.dissolve-mask {
+  --hole: 0px;
+  -webkit-mask-image: radial-gradient(
+    circle at center,
+    transparent var(--hole),
+    #000 calc(var(--hole) + 1px)
+  );
+  mask-image: radial-gradient(
+    circle at center,
+    transparent var(--hole),
+    #000 calc(var(--hole) + 1px)
+  );
+  -webkit-mask-size: 26px 26px;
+  mask-size: 26px 26px;
 }
 
-/* ---------- window scene float (gentle, scene-only) ---------- */
+/* ---------- gentle float (skill chips in the Code Window scene) ---------- */
 
 @keyframes floaty {
   0%,
