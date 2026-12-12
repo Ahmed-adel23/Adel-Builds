@@ -123,7 +123,7 @@ const PORTRAIT_RINGS = ringPaths({ count: 9, cx: 200, cy: 260, r0: 36, step: 30,
 /* ---------- app ---------- */
 
 export default function App() {
-  const [lang, setLang] = useState('ar');
+  const [lang, setLang] = useState('en');
   const [contoursOn, setContoursOn] = useState(false);
   const [marqueePaused, setMarqueePaused] = useState(false);
   const [copied, setCopied] = useState(false);
