@@ -153,6 +153,8 @@ export default function App() {
   const heroContentRef = useRef(null);
   const portraitRef = useRef(null);
   const portraitContoursRef = useRef(null);
+  const driftRef = useRef(null);
+  const driftResumeRef = useRef(0);
   const contoursFaintRef = useRef(null);
   const windowLayerRef = useRef(null);
   const windowHeadingRef = useRef(null);
@@ -296,22 +298,79 @@ export default function App() {
     [reduced],
   );
 
-  /* Portrait contour patch follows the pointer. */
-  const onPortraitMove = useCallback(
-    (e) => {
-      if (!hoverCapable || !portraitContoursRef.current || !portraitRef.current) return;
-      const rect = portraitRef.current.getBoundingClientRect();
-      portraitContoursRef.current.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-      portraitContoursRef.current.style.setProperty('--my', `${e.clientY - rect.top}px`);
-    },
-    [hoverCapable],
-  );
+  /* Portrait contour patch follows the pointer (mouse or finger). */
+  const onPortraitMove = useCallback((e) => {
+    if (!portraitContoursRef.current || !portraitRef.current) return;
+    /* Touch: pause the idle drift while the finger drives the patch. */
+    if (e.pointerType === 'touch' && driftRef.current) {
+      driftRef.current.tx.pause();
+      driftRef.current.ty.pause();
+      if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
+    }
+    const rect = portraitRef.current.getBoundingClientRect();
+    portraitContoursRef.current.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    portraitContoursRef.current.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  }, []);
 
   const onPortraitLeave = useCallback(() => {
     if (!portraitContoursRef.current) return;
-    portraitContoursRef.current.style.setProperty('--mx', '-500px');
-    portraitContoursRef.current.style.setProperty('--my', '-500px');
+    if (driftRef.current) {
+      /* Touch: hand the patch back to the idle drift after a beat. */
+      driftResumeRef.current = window.setTimeout(() => {
+        driftRef.current?.tx.play();
+        driftRef.current?.ty.play();
+      }, 1200);
+    } else {
+      portraitContoursRef.current.style.setProperty('--mx', '-500px');
+      portraitContoursRef.current.style.setProperty('--my', '-500px');
+    }
   }, []);
+
+  /* Touch devices have no hover: drift the portrait contour patch on its own
+     so the animation is visible on phones without a mouse. */
+  useEffect(() => {
+    if (hoverCapable || reduced) return;
+    const el = portraitContoursRef.current;
+    const fig = portraitRef.current;
+    if (!el || !fig) return;
+    const pos = { x: 0.62, y: 0.35 };
+    let rect = fig.getBoundingClientRect();
+    const apply = () => {
+      if (rect.width === 0) return;
+      el.style.setProperty('--mx', `${pos.x * rect.width}px`);
+      el.style.setProperty('--my', `${pos.y * rect.height}px`);
+    };
+    const onResize = () => {
+      rect = fig.getBoundingClientRect();
+      apply();
+    };
+    apply();
+    window.addEventListener('resize', onResize);
+    const tx = gsap.to(pos, {
+      x: 0.2,
+      duration: 6,
+      ease: 'sine.inOut',
+      repeat: -1,
+      yoyo: true,
+      onUpdate: apply,
+    });
+    const ty = gsap.to(pos, {
+      y: 0.72,
+      duration: 8.5,
+      ease: 'sine.inOut',
+      repeat: -1,
+      yoyo: true,
+      onUpdate: apply,
+    });
+    driftRef.current = { tx, ty };
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
+      tx.kill();
+      ty.kill();
+      driftRef.current = null;
+    };
+  }, [hoverCapable, reduced]);
 
   /* Works counter in swipe mode (mobile / reduced motion). */
   const onTrackScroll = useCallback(() => {

@@ -47,7 +47,7 @@ under **Ahmed-adel23**. Ahmed creates the empty repo, then pushes from this fold
 
 ### 1. Create the empty repo (github.com, signed in as Ahmed-adel23)
 
-- New repository → name: `portfolio-rasas` (or any name he prefers)
+- New repository → name: `adel-builds` (or any name he prefers)
 - Description: `Ahmed Adel — bilingual story-driven portfolio (Arabic + English)`
 - Public, **no README, no .gitignore, no license** (the folder already has them)
 - Create repository
@@ -55,12 +55,12 @@ under **Ahmed-adel23**. Ahmed creates the empty repo, then pushes from this fold
 ### 2. Push this folder to it
 
 ```bash
-cd ~/workspace/portfolio-rasas
+cd ~/workspace/adel-builds
 git init
 git add -A
 git commit -m "Portfolio: bilingual story-driven rebuild (Arabic + English)"
 git branch -M main
-git remote add origin https://github.com/Ahmed-adel23/portfolio-rasas.git
+git remote add origin https://github.com/Ahmed-adel23/adel-builds.git
 git push -u origin main
 ```
 
@@ -68,7 +68,7 @@ git push -u origin main
 
 ### 3. Deploy on Vercel
 
-- vercel.com → Add New → Project → Import `Ahmed-adel23/portfolio-rasas`
+- vercel.com → Add New → Project → Import `Ahmed-adel23/adel-builds`
 - Framework preset: **Vite** (auto-detected)
 - Build command: `npm run build` — Output directory: `dist` (defaults are fine)
 - Deploy. The site is static; no environment variables needed.
