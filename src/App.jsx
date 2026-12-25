@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { JOURNEY, LINKS, MARQUEE, PROJECTS, SERVICES, STRINGS, t } from './content';
+import { LINKS, MARQUEE, PROJECTS, SERVICES, STRINGS, t } from './content';
 import { ringPaths } from './contours';
-import WindowScene from './WindowScene';
+import CairoWindow from './CairoWindow';
+import Story from './Story';
+import Training from './Training';
 
 /* ---------- small inline icons (one set, currentColor, 1.5 stroke) ---------- */
 
@@ -75,19 +77,6 @@ function Reveal({ children, className = '' }) {
   );
 }
 
-function Eyebrow({ children, center = false, dark = false }) {
-  return (
-    <p
-      className={`mb-4 flex items-center gap-3 text-sm font-semibold ${
-        dark ? 'text-accent' : 'text-accent-dark'
-      } ${center ? 'justify-center' : ''}`}
-    >
-      <span className={`inline-block h-px w-10 ${dark ? 'bg-accent' : 'bg-accent-dark'}`} aria-hidden="true" />
-      {children}
-    </p>
-  );
-}
-
 /* ---------- topographic contour field ---------- */
 
 function ContourField({ rings, numbers, viewBox = '0 0 1440 900', className = '' }) {
@@ -123,7 +112,15 @@ const PORTRAIT_RINGS = ringPaths({ count: 9, cx: 200, cy: 260, r0: 36, step: 30,
 /* ---------- app ---------- */
 
 export default function App() {
-  const [lang, setLang] = useState('en');
+  const [lang, setLang] = useState(() => {
+    try {
+      return localStorage.getItem('lang') === 'ar' ? 'ar' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const progressRef = useRef(null);
   const [contoursOn, setContoursOn] = useState(false);
   const [marqueePaused, setMarqueePaused] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -156,8 +153,7 @@ export default function App() {
   const driftRef = useRef(null);
   const driftResumeRef = useRef(0);
   const contoursFaintRef = useRef(null);
-  const windowLayerRef = useRef(null);
-  const windowHeadingRef = useRef(null);
+  const tiltRef = useRef(null);
   const workSectionRef = useRef(null);
   const workTrackRef = useRef(null);
   const workSTRef = useRef(null);
@@ -165,6 +161,11 @@ export default function App() {
   const cardRefs = useRef([]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem('lang', lang);
+    } catch {
+      /* private mode: keep the choice for this visit only */
+    }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title =
@@ -192,6 +193,8 @@ export default function App() {
         if (r.top <= y && r.bottom > y) dark = sec.getAttribute('data-theme') === 'dark';
       });
       setHeaderDark(dark);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -218,33 +221,10 @@ export default function App() {
     gsap.ticker.lagSmoothing(0);
 
     const ctx = gsap.context(() => {
-      /* Hero morph: portrait grows, name slides away, contours multiply,
-         then the Cairo window scene fades in. */
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroSectionRef.current,
-          start: 'top top',
-          end: '+=140%',
-          scrub: 1,
-          pin: true,
-          anticipatePin: 1,
-        },
-      });
-      tl.to(heroContentRef.current, { yPercent: -10, opacity: 0, duration: 0.45, ease: 'none' }, 0)
-        .to(portraitRef.current, { scale: 1.16, duration: 0.5, ease: 'none' }, 0)
-        .to(contoursFaintRef.current, { opacity: 0.55, duration: 0.5, ease: 'none' }, 0)
-        .fromTo(
-          windowLayerRef.current,
-          { opacity: 0, scale: 1.12 },
-          { opacity: 1, scale: 1, duration: 0.55, ease: 'none' },
-          0.45,
-        )
-        .fromTo(
-          windowHeadingRef.current,
-          { y: 44, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.3, ease: 'none' },
-          0.7,
-        );
+      /* Hero leaves with a little depth: text and portrait drift apart. */
+      const exit = { trigger: heroSectionRef.current, start: 'top top', end: 'bottom top', scrub: true };
+      gsap.to(heroContentRef.current, { y: 90, opacity: 0.25, ease: 'none', scrollTrigger: exit });
+      gsap.to(contoursFaintRef.current, { scale: 1.18, ease: 'none', scrollTrigger: { ...exit } });
 
       /* Works carousel: vertical scroll drives the track horizontally. */
       const track = workTrackRef.current;
@@ -292,11 +272,34 @@ export default function App() {
       const el = document.querySelector(href);
       if (!el) return;
       e.preventDefault();
-      if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: 32, duration: 1.2 });
-      else el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      /* Land on the section's top edge, or higher if its heading would sit
+         under the fixed header. The pinned carousel always opens at its start. */
+      const y = (node) => node.getBoundingClientRect().top + window.scrollY;
+      const heading = el.querySelector('h2');
+      let top = heading ? Math.min(y(el), y(heading) - 110) : y(el);
+      if (href === '#work' && workSTRef.current) top = workSTRef.current.start;
+      if (lenisRef.current) lenisRef.current.scrollTo(top, { duration: 1.2 });
+      else window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
     },
     [reduced],
   );
+
+  /* Pointer tilt: the hovered surface leans toward the cursor. */
+  const tilt = useCallback(
+    (el, e, deg) => {
+      if (!el || reduced || e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty('--rx', `${(-y * deg).toFixed(2)}deg`);
+      el.style.setProperty('--ry', `${(x * deg).toFixed(2)}deg`);
+    },
+    [reduced],
+  );
+  const untilt = useCallback((el) => {
+    el?.style.setProperty('--rx', '0deg');
+    el?.style.setProperty('--ry', '0deg');
+  }, []);
 
   /* Portrait contour patch follows the pointer (mouse or finger). */
   const onPortraitMove = useCallback((e) => {
@@ -439,18 +442,10 @@ export default function App() {
   const navLinks = [
     { href: '#story', label: t(s.nav.story, lang) },
     { href: '#work', label: t(s.nav.work, lang) },
+    { href: '#training', label: t(s.nav.training, lang) },
     { href: '#findme', label: t(s.nav.findme, lang) },
     { href: '#contact', label: t(s.nav.contact, lang) },
   ];
-
-  const windowHeading = (
-    <div className="pointer-events-none absolute inset-x-0 top-16 px-6 text-center md:top-24">
-      <p className="text-base font-semibold text-accent-dark md:text-lg">{t(s.window.sub, lang)}</p>
-      <h2 className="mt-2 text-4xl font-bold leading-tight text-ink md:text-7xl">
-        {t(s.window.title, lang)}
-      </h2>
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-cream text-primary" onClick={handleAnchor}>
@@ -460,7 +455,7 @@ export default function App() {
 
       {/* ---------- header ---------- */}
       <header
-        className={`sticky top-0 z-50 border-b backdrop-blur transition-colors ${
+        className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur transition-colors ${
           headerDark
             ? 'border-dark-line bg-dark/90 text-dark-primary'
             : 'border-line bg-cream/90 text-primary'
@@ -478,6 +473,7 @@ export default function App() {
               </a>
             ))}
           </nav>
+          <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleLang}
@@ -490,7 +486,30 @@ export default function App() {
           >
             {lang === 'ar' ? 'EN' : 'عربي'}
           </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={lang === 'ar' ? 'القائمة' : 'Menu'}
+            className={`flex h-10 w-10 items-center justify-center rounded-lg border md:hidden ${
+              headerDark ? 'border-dark-line bg-dark-card' : 'border-line bg-paper'
+            }`}
+          >
+            <Icon d={menuOpen ? 'M6 6l12 12 M18 6L6 18' : 'M4 7h16 M4 12h16 M4 17h16'} size={20} />
+          </button>
+          </div>
         </div>
+        {menuOpen && (
+          <nav id="mobile-menu" className="menu-panel px-6 pb-3 md:hidden" aria-label="mobile">
+            {navLinks.map((l) => (
+              <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)} className="block border-t border-current/15 py-3 font-semibold">
+                {l.label}
+              </a>
+            ))}
+          </nav>
+        )}
+        <span ref={progressRef} className="scroll-progress" aria-hidden="true" />
       </header>
 
       <main id="main">
@@ -499,9 +518,9 @@ export default function App() {
           id="top"
           ref={heroSectionRef}
           data-theme="light"
-          className={`relative overflow-hidden ${contoursOn ? 'contours-on' : ''}`}
+          className={`relative overflow-hidden pt-16 ${contoursOn ? 'contours-on' : ''}`}
         >
-          <div className="relative flex min-h-svh flex-col justify-center py-16 md:h-svh md:min-h-[640px] md:py-0">
+          <div className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center py-10 md:py-6">
             {/* contour layers */}
             <div ref={contoursFaintRef} className="contour-layer text-muted">
               <ContourField rings={HERO_RINGS} numbers={HERO_NUMBERS} className="contour-faint" />
@@ -514,10 +533,17 @@ export default function App() {
               <div className="grid items-center gap-12 md:grid-cols-2">
                 <figure
                   ref={portraitRef}
-                  className="relative mx-auto w-full max-w-md"
-                  onPointerMove={onPortraitMove}
-                  onPointerLeave={onPortraitLeave}
+                  className="hero-portrait relative mx-auto w-full max-w-md md:max-w-[min(28rem,calc((100svh-13rem)*0.75))]"
+                  onPointerMove={(e) => {
+                    onPortraitMove(e);
+                    tilt(tiltRef.current, e, 9);
+                  }}
+                  onPointerLeave={() => {
+                    onPortraitLeave();
+                    untilt(tiltRef.current);
+                  }}
                 >
+                  <div ref={tiltRef} className="tilt relative">
                   <div className="overflow-hidden rounded-2xl border border-line bg-paper">
                     <img
                       src={`${import.meta.env.BASE_URL}profile-photo.jpg`}
@@ -529,21 +555,25 @@ export default function App() {
                   <div ref={portraitContoursRef} className="portrait-contours text-ink">
                     <ContourField viewBox="0 0 400 520" rings={PORTRAIT_RINGS} />
                   </div>
-                  <figcaption className="absolute inset-x-4 bottom-4 rounded-xl border border-line bg-cream/90 px-4 py-3 backdrop-blur">
+                  <figcaption className="tilt-pop absolute inset-x-4 bottom-4 rounded-xl border border-line bg-cream/90 px-4 py-3 backdrop-blur">
                     <p className="text-sm font-semibold text-primary">
                       {lang === 'ar' ? 'أحمد عادل عبد الحميد' : 'Ahmed Adel Abd Elhameed'}
                     </p>
                     <p className="text-sm text-muted">
-                      <bdi>Full-Stack Developer</bdi> · <bdi>15,000+</bdi>{' '}
-                      {lang === 'ar' ? 'متعلّم' : 'learners'}
+                      <bdi>Full-Stack Developer</bdi>
                     </p>
                   </figcaption>
+                  </div>
                 </figure>
                 <div className="order-first md:order-none">
                   <p className="mb-6 text-sm font-semibold text-accent-dark">{t(s.hero.kicker, lang)}</p>
-                  <h1 className="text-6xl font-bold leading-[1.05] md:text-7xl lg:text-8xl">
-                    {name.slice(0, -1)}
-                    <span className="text-accent">.</span>
+                  <h1 key={lang} className="text-6xl font-bold leading-[1.08] md:text-7xl lg:text-[5.25rem]">
+                    {name.slice(0, -1).split(' ').map((word, i, all) => (
+                      <span key={i} className="word" style={{ animationDelay: `${i * 90}ms` }}>
+                        {word}
+                        {i === all.length - 1 ? <span className="text-accent">.</span> : ' '}
+                      </span>
+                    ))}
                   </h1>
                   <p className="mt-4 text-xl font-semibold text-accent-dark">
                     <bdi>{t(s.hero.role, lang)}</bdi>
@@ -565,7 +595,7 @@ export default function App() {
                       {t(s.hero.ctaContact, lang)}
                     </a>
                   </div>
-                  <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted">
+                  <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted">
                     <div className="flex items-center gap-2">
                       <span className="inline-block h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
                       <dd>{t(s.hero.facts.experience, lang)}</dd>
@@ -583,7 +613,7 @@ export default function App() {
               </div>
 
               {/* hero bottom bar */}
-              <div className="mt-14 flex flex-wrap items-center justify-between gap-4 text-sm font-medium text-muted">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm font-medium text-muted">
                 <button
                   type="button"
                   onClick={() => setContoursOn(!contoursOn)}
@@ -606,46 +636,12 @@ export default function App() {
               </div>
             </div>
 
-            {/* window scene — fades in at the end of the scroll morph */}
-            {pinned && (
-              <div ref={windowLayerRef} className="pointer-events-none absolute inset-0 opacity-0">
-                <WindowScene className="h-full w-full" />
-                <div ref={windowHeadingRef} className="pointer-events-none absolute inset-0 opacity-0">
-                  {windowHeading}
-                </div>
-              </div>
-            )}
           </div>
         </section>
 
-        {/* window scene as its own section (mobile / reduced motion) */}
-        {!pinned && (
-          <section data-theme="light" className="relative overflow-hidden border-t border-line" aria-label={t(s.window.title, lang)}>
-            <div className="relative h-[80vh] min-h-[540px]">
-              <WindowScene className="h-full w-full" />
-              {windowHeading}
-            </div>
-          </section>
-        )}
+        <CairoWindow lang={lang} reduced={reduced} />
 
-        {/* ---------- story (dark) ---------- */}
-        <section id="story" data-theme="dark" className="scroll-mt-24 bg-dark text-dark-primary">
-          <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-            <Reveal>
-              <Eyebrow dark>{t(s.story.eyebrow, lang)}</Eyebrow>
-              <h2 className="max-w-3xl text-4xl font-bold leading-snug md:text-6xl">
-                {t(s.story.title, lang)}
-              </h2>
-              <div className="mt-10 grid gap-6 md:grid-cols-3">
-                {t(s.story.paragraphs, lang).map((p, i) => (
-                  <p key={i} className="text-base leading-relaxed text-dark-secondary">
-                    {p}
-                  </p>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </section>
+        <Story lang={lang} reduced={reduced} />
 
         {/* ---------- work (pinned horizontal carousel on desktop) ---------- */}
         <section
@@ -654,12 +650,11 @@ export default function App() {
           data-theme="light"
           className="relative scroll-mt-24 overflow-hidden border-t border-line bg-paper"
         >
-          <div className="flex min-h-svh flex-col justify-center py-10 md:h-svh md:py-4">
+          <div className="flex min-h-svh flex-col justify-center py-10 md:h-svh md:pb-4 md:pt-20">
             <div className="mx-auto w-full max-w-6xl px-6">
               <Reveal>
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div>
-                    <Eyebrow>{t(s.work.eyebrow, lang)}</Eyebrow>
                     <h2 className="text-3xl font-bold md:text-4xl">{t(s.work.title, lang)}</h2>
                   </div>
                   <p className="text-sm font-medium text-muted">{t(s.work.keepScrolling, lang)}</p>
@@ -678,9 +673,11 @@ export default function App() {
                   ref={(el) => {
                     cardRefs.current[i] = el;
                   }}
-                  className="project-card works-card flex flex-col overflow-hidden rounded-2xl border border-line bg-cream"
+                  className="tilt project-card works-card flex flex-col overflow-hidden rounded-2xl border border-line bg-cream"
+                  onPointerMove={(e) => tilt(e.currentTarget, e, 5)}
+                  onPointerLeave={(e) => untilt(e.currentTarget)}
                 >
-                  <div className="relative aspect-[1000/440] overflow-hidden bg-sand">
+                  <div className="relative aspect-[1000/440] overflow-hidden bg-sand md:aspect-auto md:h-[min(34svh,19rem)]">
                     <img src={project.image} alt={t(project.title, lang)} className="project-img" loading="lazy" />
                     <span className="absolute top-4 start-4 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-cream">
                       <bdi>{t(project.category, lang)}</bdi>
@@ -785,44 +782,12 @@ export default function App() {
           </div>
         </section>
 
-        {/* ---------- journey ---------- */}
-        <section id="journey" data-theme="light" className="scroll-mt-24 border-t border-line">
-          <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-            <Reveal>
-              <Eyebrow>{t(s.journey.eyebrow, lang)}</Eyebrow>
-              <h2 className="text-3xl font-bold md:text-5xl">{t(s.journey.title, lang)}</h2>
-            </Reveal>
-            <div className="mt-12 border-b border-line">
-              {JOURNEY.filter((step) => step.row).map((step) => (
-                <Reveal key={t(step.org, lang)}>
-                  <div className="flex items-center gap-6 border-t border-line py-8">
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-accent-dark">
-                        <bdi>{t(step.period, lang)}</bdi> · <bdi>{t(step.org, lang)}</bdi>
-                      </p>
-                      <h3 className="mt-2 text-2xl font-bold md:text-3xl">{t(step.row.title, lang)}</h3>
-                      <p className="mt-2 max-w-2xl leading-relaxed text-secondary">{t(step.row.desc, lang)}</p>
-                    </div>
-                    <span
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-paper"
-                      aria-hidden="true"
-                    >
-                      <span className="flip-rtl">
-                        <Icon d={ICONS.arrowUpLeft} size={20} />
-                      </span>
-                    </span>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Training lang={lang} />
 
         {/* ---------- find me ---------- */}
         <section id="findme" data-theme="light" className="scroll-mt-24 border-t border-line bg-paper">
           <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
             <Reveal>
-              <Eyebrow>{t(s.findme.eyebrow, lang)}</Eyebrow>
               <h2 className="text-3xl font-bold md:text-5xl">{t(s.findme.title, lang)}</h2>
             </Reveal>
             <div className="mt-12 border-b border-line">
@@ -852,13 +817,15 @@ export default function App() {
         <section id="services" data-theme="light" className="scroll-mt-24 border-t border-line">
           <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
             <Reveal>
-              <Eyebrow>{t(s.services.eyebrow, lang)}</Eyebrow>
               <h2 className="text-3xl font-bold md:text-5xl">{t(s.services.title, lang)}</h2>
             </Reveal>
             <div className="mt-12 border-b border-line">
               {SERVICES.slice(0, 2).map((service) => (
                 <Reveal key={t(service.title, lang)}>
-                  <div className="flex items-center gap-6 border-t border-line py-8">
+                  <a
+                    href={`mailto:${LINKS.email}?subject=${encodeURIComponent(t(service.title, lang))}`}
+                    className="group flex items-center gap-6 border-t border-line py-8 transition-colors hover:bg-sand/60"
+                  >
                     <div className="flex-1">
                       <h3 className="text-2xl font-bold md:text-3xl">{t(service.title, lang)}</h3>
                       <p className="mt-2 max-w-2xl leading-relaxed text-secondary">
@@ -866,17 +833,35 @@ export default function App() {
                       </p>
                     </div>
                     <span
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-paper"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-paper transition-colors group-hover:border-accent-dark group-hover:bg-accent-dark group-hover:text-white"
                       aria-hidden="true"
                     >
                       <span className="flip-rtl">
                         <Icon d={ICONS.arrowUpLeft} size={20} />
                       </span>
                     </span>
-                  </div>
+                  </a>
                 </Reveal>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* ---------- process ---------- */}
+        <section id="process" data-theme="light" className="border-t border-line">
+          <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+            <Reveal>
+              <h2 className="text-3xl font-bold md:text-5xl">{t(s.process.title, lang)}</h2>
+              <ol className="process mt-12 grid gap-8 md:grid-cols-4 md:gap-6">
+                {s.process.steps.map((step, i) => (
+                  <li key={step.title.en} className="process-step" style={{ '--i': i }}>
+                    <span className="process-dot">{i + 1}</span>
+                    <h3 className="mt-5 text-xl font-bold">{t(step.title, lang)}</h3>
+                    <p className="mt-2 leading-relaxed text-secondary">{t(step.desc, lang)}</p>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
           </div>
         </section>
 
@@ -884,7 +869,6 @@ export default function App() {
         <section id="toolkit" data-theme="light" className="scroll-mt-24 border-t border-line bg-paper">
           <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
             <Reveal>
-              <Eyebrow>{t(s.toolkit.eyebrow, lang)}</Eyebrow>
               <h2 className="text-3xl font-bold md:text-5xl">{t(s.toolkit.title, lang)}</h2>
             </Reveal>
             <Reveal>
@@ -922,9 +906,6 @@ export default function App() {
           <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col justify-center px-6 py-20 md:py-28">
             <Reveal>
               <div className="mx-auto max-w-2xl text-center">
-                <Eyebrow center dark>
-                  {t(s.contact.eyebrow, lang)}
-                </Eyebrow>
                 <h2 className="text-4xl font-bold leading-tight md:text-6xl">
                   {contactTitle.slice(0, -1)}
                   <span className="text-accent">{lang === 'ar' ? '؟' : '?'}</span>

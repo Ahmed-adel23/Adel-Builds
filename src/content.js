@@ -159,12 +159,12 @@ export const JOURNEY = [
     period: { ar: 'أبريل 2026 – دلوقتي', en: 'Apr 2026 – Present' },
     role: { ar: 'Full-Stack Developer', en: 'Full-Stack Developer' },
     org: { ar: 'Kayfa Academy', en: 'Kayfa Academy' },
-    note: { ar: 'منصات تعليمية وأنظمة داخلية بتوصل لأكتر من 15,000 متعلّم.', en: 'EdTech platforms and internal systems reaching 15,000+ learners.' },
+    note: { ar: 'منصات تعليمية وأنظمة داخلية.', en: 'EdTech platforms and internal systems.' },
     row: {
       title: { ar: 'التعليم', en: 'Education' },
       desc: {
-        ar: 'في Kayfa Academy ببني منصات تعليمية وأنظمة داخلية — لوحة تحكم، إدارة مدربين، وتسجيل طلاب — بتوصل لأكتر من 15,000 متعلّم.',
-        en: 'At Kayfa Academy I build EdTech platforms and internal systems — an admin dashboard, instructor management, and student enrollment — reaching 15,000+ learners.',
+        ar: 'في Kayfa Academy ببني منصات تعليمية وأنظمة داخلية — لوحة تحكم، إدارة مدربين، وتسجيل طلاب.',
+        en: 'At Kayfa Academy I build EdTech platforms and internal systems — an admin dashboard, instructor management, and student enrollment.',
       },
     },
   },
@@ -235,16 +235,17 @@ export const STRINGS = {
   nav: {
     story: { ar: 'قصتي', en: 'My story' },
     work: { ar: 'مشاريعي', en: 'My work' },
-    findme: { ar: 'وين تلاقيني', en: 'Find me' },
-    contact: { ar: 'تواصل معي', en: 'Contact me' },
+    training: { ar: 'تدريب AI', en: 'AI training' },
+    findme: { ar: 'تلاقيني فين', en: 'Find me' },
+    contact: { ar: 'كلّمني', en: 'Contact me' },
   },
   hero: {
     kicker: { ar: 'تصميم وتطوير مواقع وأنظمة من مصر', en: 'Designing and building websites and systems from Egypt' },
     name: { ar: 'أحمد عادل عبد الحميد.', en: 'Ahmed Adel Abd Elhameed.' },
     role: { ar: 'Full-Stack Developer', en: 'Full-Stack Developer' },
     intro: {
-      ar: 'ببني مواقع وأنظمة داخلية بتشتغل بجد، مش بس شكلها حلو — منصات تعليمية بتوصل لأكتر من 15,000 متعلّم، وأنظمة بتدير شغل شركات كاملة.',
-      en: 'I build websites and internal systems that work hard, not just look good — EdTech platforms reaching 15,000+ learners, and systems that run whole companies.',
+      ar: 'ببني مواقع وأنظمة داخلية بتشتغل بجد، مش بس شكلها حلو — منصات تعليمية، وأنظمة بتدير شغل شركات كاملة.',
+      en: 'I build websites and internal systems that work hard, not just look good — EdTech platforms, and systems that run whole companies.',
     },
     ctaWork: { ar: 'شوف شغلي', en: 'See my work' },
     ctaContact: { ar: 'احكيلي عن مشروعك', en: 'Tell me about your project' },
@@ -261,7 +262,11 @@ export const STRINGS = {
   },
   window: {
     title: { ar: 'من شباك القاهرة.', en: 'From a Cairo window.' },
-    sub: { ar: 'أعمال مختارة', en: 'Selected work' },
+    sub: { ar: 'كمّل تمرير، والنهار هيقلب ليل', en: 'Keep scrolling into the night' },
+    alt: {
+      ar: 'مشهد ثلاثي الأبعاد من شباك في القاهرة: لابتوب وكوباية شاي، وبرا برج القاهرة والمآذن والنيل',
+      en: '3D view from a Cairo window: a laptop and a glass of tea, with Cairo Tower, minarets and the Nile outside',
+    },
   },
   story: {
     eyebrow: { ar: 'قصتي', en: 'My story' },
@@ -270,14 +275,61 @@ export const STRINGS = {
       ar: [
         'قصتي بدأت من كلية الحاسبات والمعلومات في جامعة الزقازيق، واتخرجت سنة 2024. أول شغل ليا كان في SEF Academy، دعم فني وواجهات — وهناك اتعلمت أهم حاجة في الشغلانة دي: أسمع المستخدم قبل ما أكتب سطر كود.',
         'بعدها رحت TechVision، واشتغلت على أنظمة تشغيل داخلية — منها نظام إدارة محطات تعبئة (TRACOVA) بيدير شغل شركات كاملة. هناك فهمت إن السيستم الكويس هو اللي بيخلّص شغل الناس من غير ما يحسّوا بيه.',
-        'ودلوقتي في Kayfa Academy، ببني منصات تعليمية وأنظمة داخلية — لوحة تحكم، إدارة مدربين، وتسجيل طلاب — بتوصل لأكتر من 15,000 متعلّم. اللي اتعلمته في الطريق ده بسيط: الموقع الكويس مش اللي شكله حلو بس، اللي بيخلّص شغل الناس بجد.',
+        'ودلوقتي في Kayfa Academy، ببني منصات تعليمية وأنظمة داخلية — لوحة تحكم، إدارة مدربين، وتسجيل طلاب. اللي اتعلمته في الطريق ده بسيط: الموقع الكويس مش اللي شكله حلو بس، اللي بيخلّص شغل الناس بجد.',
       ],
       en: [
         'My story started at the Faculty of Computers and Information, Zagazig University, where I graduated in 2024. My first job was at SEF Academy, in technical support and front-end — and that is where I learned the most important thing in this craft: listen to the user before writing a single line of code.',
         'Then I moved to TechVision, where I worked on internal operations systems — including a packhouse management platform (TRACOVA) that runs whole companies. There I learned that a good system is one that gets people’s work done without them noticing it.',
-        'Now at Kayfa Academy, I build EdTech platforms and internal systems — an admin dashboard, instructor management, and student enrollment — reaching 15,000+ learners. What I learned along the way is simple: a good website is not just one that looks good, it is one that gets people’s work done.',
+        'Now at Kayfa Academy, I build EdTech platforms and internal systems — an admin dashboard, instructor management, and student enrollment. What I learned along the way is simple: a good website is not just one that looks good, it is one that gets people’s work done.',
       ],
     },
+  },
+  training: {
+    title: { ar: 'بدرّب الناس تستخدم الـ AI في شغلها.', en: 'I train people to use AI at work.' },
+    text: {
+      ar: 'بدرّب الناس على أدوات زي Claude و ChatGPT، وإزاي يدخّلوها في شغلهم اليومي. تدريب عملي على مهام حقيقية، من غير كلام تقني معقّد.',
+      en: 'I teach people to use tools like Claude and ChatGPT in their daily work. It is hands-on, built around real tasks, with no technical jargon.',
+    },
+    topics: [
+      { ar: 'تكتب طلب واضح يجيب نتيجة من أول مرة', en: 'Write a clear request that works the first time' },
+      { ar: 'تلخّص ملفات وتقارير طويلة', en: 'Summarise long files and reports' },
+      { ar: 'تجهّز إيميلات وعروض ومحتوى أسرع', en: 'Draft emails, proposals and content faster' },
+      { ar: 'تراجع كلام الـ AI وتحافظ على بيانات شغلك', en: 'Check what AI tells you and protect company data' },
+    ],
+    cta: { ar: 'اسألني عن التدريب', en: 'Ask me about training' },
+    message: { ar: 'أهلًا أحمد، عايز أعرف أكتر عن تدريب أدوات الـ AI.', en: 'Hi Ahmed, I would like to know more about your AI tools training.' },
+    demoLabel: { ar: 'مثال قبل وبعد التدريب', en: 'Example before and after training' },
+    before: {
+      tab: { ar: 'قبل التدريب', en: 'Before training' },
+      prompt: [{ text: { ar: 'اكتبلي إيميل لعميل متأخر في الدفع', en: 'Write an email to a client who is late paying' } }],
+      reply: {
+        ar: 'السيد العميل المحترم،\nنود إحاطة سيادتكم علمًا بوجود مستحقات متأخرة، ونرجو سرعة السداد في أقرب وقت ممكن.\nوتفضلوا بقبول فائق الاحترام.',
+        en: 'Dear Valued Client,\nWe wish to inform you that there is an outstanding balance on your account. Kindly arrange payment at your earliest convenience.\nYours sincerely.',
+      },
+      note: { ar: 'رد عام، هتقعد تعدّل فيه بنفسك.', en: 'A generic reply you still have to rewrite.' },
+    },
+    after: {
+      tab: { ar: 'بعد التدريب', en: 'After training' },
+      prompt: [
+        { label: { ar: 'الموقف', en: 'Situation' }, text: { ar: 'عميل قديم اسمه كريم، فاتورته متأخرة 10 أيام.', en: 'Karim is a long-time client. His invoice is 10 days late.' } },
+        { label: { ar: 'المطلوب', en: 'Task' }, text: { ar: 'إيميل قصير يفكّره، ويعرض عليه مكالمة لو فيه مشكلة.', en: 'Write a short reminder, and offer a call if something is wrong.' } },
+        { label: { ar: 'الأسلوب', en: 'Tone and shape' }, text: { ar: 'ودود، 3 سطور، وفي الآخر سؤال واحد واضح.', en: 'Friendly, three lines, ending with one clear question.' } },
+      ],
+      reply: {
+        ar: 'أهلًا كريم، أتمنى تكون بخير.\nالفاتورة الأخيرة عدّى على ميعادها 10 أيام، ولو فيه أي مشكلة نقدر نحلها في مكالمة سريعة.\nتقدر تدفعها الأسبوع ده، ولا تحب نتكلم الأول؟',
+        en: 'Hi Karim, hope you are doing well.\nYour last invoice is now 10 days past due. If something is holding it up, we can sort it out on a quick call.\nCan you pay it this week, or would you rather talk first?',
+      },
+      note: { ar: 'نفس الأداة، بس الطلب أوضح.', en: 'Same tool, clearer request.' },
+    },
+  },
+  process: {
+    title: { ar: 'مشروعك هيمشي معايا إزاي؟', en: 'How your project runs with me' },
+    steps: [
+      { title: { ar: 'بسمعك', en: 'I listen' }, desc: { ar: 'الموقع لمين، والناس هتعمل فيه إيه، وإمتى عايز تطلقه.', en: 'Who the site is for, what people should do on it, and when you want to launch.' } },
+      { title: { ar: 'بنتفق على الشكل', en: 'We agree on the design' }, desc: { ar: 'بتشوف الصفحات وترتيبها قبل ما أبدأ أكتب الكود.', en: 'You see the pages and their layout before I start coding.' } },
+      { title: { ar: 'ببني وانت متابع', en: 'I build, you follow along' }, desc: { ar: 'لينك تجربة تفتحه من موبايلك وتقولّي رأيك أول بأول.', en: 'You get a test link to open on your phone and comment on as I go.' } },
+      { title: { ar: 'بنطلق', en: 'We launch' }, desc: { ar: 'بنجرّب كل حاجة على الموبايل والكمبيوتر، وبعدها الموقع يبقى أونلاين.', en: 'We test everything on phone and desktop, then the site goes live.' } },
+    ],
   },
   journey: {
     eyebrow: { ar: 'رحلتي', en: 'Journey' },
@@ -301,8 +353,8 @@ export const STRINGS = {
     featured: { ar: 'مميّز', en: 'Featured' },
   },
   findme: {
-    eyebrow: { ar: 'وين تلاقيني', en: 'Find me online' },
-    title: { ar: 'وين تلاقيني؟', en: 'Find me online.' },
+    eyebrow: { ar: 'تلاقيني فين', en: 'Find me online' },
+    title: { ar: 'تلاقيني فين؟', en: 'Find me online.' },
     rows: [
       { label: { ar: 'GitHub — شغلي وكودي', en: 'GitHub — my work and code' }, href: LINKS.github },
       { label: { ar: 'LinkedIn — بروفايلي المهني', en: 'LinkedIn — my professional profile' }, href: LINKS.linkedin },

@@ -141,27 +141,6 @@ html[lang="ar"] * {
   height: 100%;
 }
 
-/* ---------- window scene float (gentle, scene-only) ---------- */
-
-@keyframes floaty {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.float-slow {
-  animation: floaty 6s ease-in-out infinite;
-  transform-box: fill-box;
-}
-
-.float-delayed {
-  animation-delay: -3s;
-}
-
 /* ---------- works carousel ---------- */
 
 .works-track {
@@ -220,34 +199,162 @@ html[lang="ar"] * {
   }
 }
 
-/* ---------- journey route line ---------- */
+/* ---------- story timeline ---------- */
 
-.route-line {
-  position: absolute;
-  inset-inline-start: 11px;
-  top: 12px;
-  bottom: 12px;
-  width: 2px;
-  background-color: rgba(232, 89, 12, 0.35);
-}
-
-.route-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  border: 2px solid var(--color-accent);
-  background-color: var(--color-cream);
-  flex-shrink: 0;
+.timeline {
   position: relative;
-  z-index: 1;
+  padding-inline-start: 40px;
+  --drawn: 0;
 }
 
-.route-dot::after {
+.timeline::before,
+.timeline::after {
   content: "";
   position: absolute;
-  inset: 5px;
+  inset-inline-start: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--color-dark-line);
+}
+
+.timeline::after {
+  background: var(--color-accent);
+  transform-origin: top;
+  transform: scaleY(var(--drawn));
+}
+
+.chapter {
+  position: relative;
+  opacity: 0.35;
+  transition: opacity 0.5s ease;
+}
+
+.chapter.is-lit {
+  opacity: 1;
+}
+
+.chapter-dot {
+  position: absolute;
+  inset-inline-start: -40px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
   border-radius: 9999px;
-  background-color: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  background: var(--color-dark);
+  z-index: 1;
+  transition: background-color 0.3s ease;
+}
+
+.chapter.is-lit .chapter-dot {
+  background: var(--color-accent);
+}
+
+/* ---------- 3D tilt + entrance ---------- */
+
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out;
+}
+
+.hero-portrait .tilt-pop {
+  transform: translateZ(40px);
+}
+
+.hero-portrait {
+  animation: portrait-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes portrait-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-14deg) translateY(24px);
+  }
+}
+
+.word {
+  display: inline-block;
+  white-space: pre;
+  animation: word-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+}
+
+/* ---------- AI training chat ---------- */
+
+.chat-in {
+  animation: word-in 0.45s ease-out both;
+}
+
+.chat-in-late {
+  animation-delay: 0.45s;
+}
+
+.chat-in-last {
+  animation-delay: 0.85s;
+}
+
+/* ---------- process: the line reaches each step in turn ---------- */
+
+.process-step {
+  position: relative;
+}
+
+.process-dot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--color-accent-dark);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .process-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 19px;
+    inset-inline: 40px -24px;
+    height: 2px;
+    background: var(--color-accent-dark);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s ease calc(0.3s + var(--i) * 0.4s);
+  }
+  html[dir="rtl"] .process-step::before {
+    transform-origin: right;
+  }
+  .is-visible .process-step::before {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- header ---------- */
+
+.scroll-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+html[dir="rtl"] .scroll-progress {
+  transform-origin: right;
 }
 
 /* Project image: cover-crop safe, gentle zoom on hover only. */
@@ -287,8 +394,14 @@ button:focus-visible {
   html {
     scroll-behavior: auto;
   }
-  .float-slow {
+  .word,
+  .chat-in,
+  .hero-portrait {
     animation: none;
+  }
+  .tilt,
+  .chapter {
+    transition: none;
   }
   .marquee-track {
     animation: none;
